@@ -1,34 +1,515 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Insightfy Design System</title>
   <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-elevated: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #112d4e;
+      --accent-soft: #e0ecfa;
+      --accent-text: #112d4e;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --canvas-bg: #ffffff;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-subtle: #111827;
+      --bg-elevated: #1e293b;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3f72af;
+      --accent-soft: #172554;
+      --accent-text: #93c5fd;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --canvas-bg: #0b1120;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, sans-serif; display: flex; height: 100vh; }
-    nav { width: 240px; border-right: 1px solid #e5e7eb; padding: 16px; overflow-y: auto; }
-    nav h1 { font-size: 16px; margin-bottom: 12px; }
-    nav a { display: block; padding: 8px 10px; color: #111827; text-decoration: none; border-radius: 6px; font-size: 14px; }
-    nav a:hover { background: #f3f4f6; }
-    iframe { flex: 1; border: none; width: 100%; height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-text);
+    }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    button {
+      font: inherit; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 6px 12px; border-radius: 6px; transition: background 0.15s;
+    }
+    button:hover { background: var(--bg-elevated); }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .layout { display: flex; flex: 1; min-height: 0; }
+    aside {
+      width: 256px;
+      border-right: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 14px 10px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); padding: 0 10px 6px;
+    }
+    .nav-btn {
+      display: block; width: 100%; text-align: left; border: none; background: transparent;
+      padding: 8px 10px; border-radius: 6px; font-size: 13.5px; color: var(--text); margin-bottom: 2px;
+    }
+    .nav-btn:hover { background: var(--bg-elevated); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .toolbar {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg);
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .content { flex: 1; overflow-y: auto; padding: 24px; min-height: 0; }
+    .content.preview-mode {
+      padding: 16px; display: flex; justify-content: center; background: var(--bg-elevated);
+    }
+    iframe {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--canvas-bg);
+      height: 100%;
+      width: 100%;
+      transition: width 0.2s ease;
+    }
+    .doc { max-width: 920px; line-height: 1.65; }
+    .doc h1 { font-size: 26px; margin: 0 0 14px; }
+    .doc h2 { font-size: 20px; margin: 24px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .doc h3 { font-size: 16px; margin: 18px 0 8px; }
+    .doc p { margin-bottom: 12px; color: var(--text); }
+    .doc ul { margin: 0 0 14px 22px; }
+    .doc li { margin-bottom: 6px; }
+    .doc code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+      background: var(--bg-elevated); padding: 2px 5px; border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg); color: var(--code-text);
+      padding: 16px; border-radius: 8px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px; line-height: 1.55; margin: 12px 0;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .swatch-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px; margin: 14px 0 24px;
+    }
+    .swatch {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg-subtle);
+    }
+    .swatch-color { height: 64px; border-bottom: 1px solid var(--border); }
+    .swatch-meta { padding: 8px 10px; font-size: 12px; }
+    .swatch-name { font-weight: 600; word-break: break-all; }
+    .swatch-val { color: var(--text-muted); font-family: ui-monospace, monospace; margin-top: 2px; word-break: break-all; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; background: var(--bg-subtle); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 20px; }
+    .card { border: 1px solid var(--border); background: var(--bg-subtle); border-radius: 8px; padding: 14px; }
+    .card-k { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-v { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .thumb { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 18px; }
+    @media (max-width: 760px) {
+      aside { width: 185px; }
+    }
   </style>
 </head>
 <body>
-  <nav>
-    <h1>Insightfy Components</h1>
-    <a href="components/general/Navbar/Navbar.html" target="preview">Navbar</a>
-    <a href="components/general/InsightfyLogo/InsightfyLogo.html" target="preview">InsightfyLogo</a>
-    <a href="components/general/HeroInsightCard/HeroInsightCard.html" target="preview">HeroInsightCard</a>
-    <a href="components/general/ROICalculator/ROICalculator.html" target="preview">ROICalculator</a>
-    <a href="components/general/BeforeAfterSlider/BeforeAfterSlider.html" target="preview">BeforeAfterSlider</a>
-    <a href="components/general/AnimatedPercentage/AnimatedPercentage.html" target="preview">AnimatedPercentage</a>
-    <a href="components/general/TiltCard/TiltCard.html" target="preview">TiltCard</a>
-    <a href="components/general/IntegrationsMarquee/IntegrationsMarquee.html" target="preview">IntegrationsMarquee</a>
-    <a href="components/general/ChapterMarker/ChapterMarker.html" target="preview">ChapterMarker</a>
-    <a href="components/general/GrainOverlay/GrainOverlay.html" target="preview">GrainOverlay</a>
-    <a href="components/general/Footer/Footer.html" target="preview">Footer</a>
-  </nav>
-  <iframe name="preview" src="components/general/Navbar/Navbar.html"></iframe>
+  <header>
+    <div class="brand">
+      <span>Insightfy Design System</span>
+      <span class="badge">Full Archive</span>
+    </div>
+    <div class="controls">
+      <button id="themeToggle" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="nav-group">
+        <div class="nav-title">System Docs & Files</div>
+        <button class="nav-btn" data-view="overview">Overview (README)</button>
+        <button class="nav-btn" data-view="tokens">Tokens & Styles</button>
+        <button class="nav-btn" data-view="manifest">Manifest (_ds_manifest)</button>
+        <button class="nav-btn" data-view="governance">Lint & Sync Config</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Components (11)</div>
+        <div id="componentNav"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="toolbar" id="toolbar"></div>
+      <div class="content" id="content"></div>
+    </main>
+  </div>
+
+  <script>
+    const COMPONENTS = [
+      "Navbar", "InsightfyLogo", "HeroInsightCard", "ROICalculator",
+      "BeforeAfterSlider", "AnimatedPercentage", "TiltCard",
+      "IntegrationsMarquee", "ChapterMarker", "GrainOverlay", "Footer"
+    ];
+
+    const state = {
+      view: "overview",
+      component: "Navbar",
+      tab: "preview",
+      viewport: "100%",
+      theme: localStorage.getItem("ds-theme") || "light"
+    };
+
+    const cache = {};
+    const origMedia = new WeakMap();
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    async function fetchText(path) {
+      if (cache[path] !== undefined) return cache[path];
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(`Could not load ${path} (HTTP ${res.status})`);
+      const text = await res.text();
+      cache[path] = text;
+      return text;
+    }
+
+    function renderMarkdown(md) {
+      const blocks = [];
+      md = md.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const id = blocks.length;
+        blocks.push(`<pre><code>${esc(code.trimEnd())}</code></pre>`);
+        return `@@BLOCK_${id}@@`;
+      });
+      const lines = md.split(/\r?\n/);
+      let html = "", inList = false;
+      const inline = (t) => esc(t)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (/^@@BLOCK_\d+@@$/.test(trimmed)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += trimmed;
+        } else if (trimmed.startsWith("### ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h3>${inline(trimmed.slice(4))}</h3>`;
+        } else if (trimmed.startsWith("## ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h2>${inline(trimmed.slice(3))}</h2>`;
+        } else if (trimmed.startsWith("# ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h1>${inline(trimmed.slice(2))}</h1>`;
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${inline(trimmed.replace(/^[-*]\s+/, ""))}</li>`;
+        } else if (trimmed === "") {
+          if (inList) { html += "</ul>"; inList = false; }
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p>${inline(trimmed)}</p>`;
+        }
+      }
+      if (inList) html += "</ul>";
+      return html.replace(/@@BLOCK_(\d+)@@/g, (_, i) => blocks[i]);
+    }
+
+    function activateMedia(mediaText, target) {
+      const out = mediaText
+        .replace(new RegExp(`and\\s*\\(prefers-color-scheme:\\s*${target}\\)`, "g"), "")
+        .replace(new RegExp(`\\(prefers-color-scheme:\\s*${target}\\)\\s*and\\s*`, "g"), "")
+        .replace(new RegExp(`\\(prefers-color-scheme:\\s*${target}\\)`, "g"), "all")
+        .trim();
+      return out || "all";
+    }
+
+    function applyThemeToIframe(iframe, mode) {
+      if (!iframe) return;
+      try {
+        const doc = iframe.contentDocument;
+        if (!doc || !doc.documentElement) return;
+        const isDark = mode === "dark";
+        for (const el of [doc.documentElement, doc.body].filter(Boolean)) {
+          el.classList.toggle("dark", isDark);
+          el.classList.toggle("light", !isDark);
+          el.setAttribute("data-theme", mode);
+          el.setAttribute("data-mode", mode);
+          el.style.colorScheme = mode;
+        }
+        for (const sheet of Array.from(doc.styleSheets)) {
+          try {
+            const rules = sheet.cssRules;
+            if (!rules) continue;
+            for (const rule of Array.from(rules)) {
+              if (rule instanceof iframe.contentWindow.CSSMediaRule) {
+                if (!origMedia.has(rule)) origMedia.set(rule, rule.media.mediaText);
+                const base = origMedia.get(rule);
+                if (base.includes("prefers-color-scheme: dark")) {
+                  rule.media.mediaText = isDark ? activateMedia(base, "dark") : "not all";
+                } else if (base.includes("prefers-color-scheme: light")) {
+                  rule.media.mediaText = !isDark ? activateMedia(base, "light") : "not all";
+                }
+              }
+            }
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
+
+    function setTheme(mode) {
+      state.theme = mode;
+      localStorage.setItem("ds-theme", mode);
+      document.documentElement.setAttribute("data-theme", mode);
+      document.getElementById("themeToggle").textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
+      applyThemeToIframe(document.getElementById("previewFrame"), mode);
+    }
+
+    function parseCssVariables(css) {
+      const map = new Map();
+      const re = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+);/g;
+      let m;
+      while ((m = re.exec(css)) !== null) {
+        if (!map.has(m[1])) map.set(m[1], m[2].trim());
+      }
+      return Array.from(map.entries());
+    }
+
+    function isColor(val) {
+      return /^(#|rgb\(|rgba\(|hsl\(|hsla\(|oklch\(|oklab\()/i.test(val);
+    }
+
+    function updateActiveNav() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const match = state.view === "component"
+          ? btn.dataset.component === state.component
+          : btn.dataset.view === state.view;
+        btn.classList.toggle("active", match);
+      });
+    }
+
+    async function render() {
+      updateActiveNav();
+      const toolbar = document.getElementById("toolbar");
+      const content = document.getElementById("content");
+      content.className = "content";
+
+      if (state.view === "overview") {
+        toolbar.innerHTML = `<strong>Design System Overview</strong><span class="muted">Source: README.md</span>`;
+        try {
+          const md = await fetchText("README.md");
+          content.innerHTML = `<div class="doc">
+            <img class="thumb" src=".thumbnail" alt="Design System Preview" onerror="this.style.display='none'" />
+            ${renderMarkdown(md)}
+          </div>`;
+        } catch (err) {
+          content.innerHTML = `<div class="doc"><p>${esc(err.message)}</p></div>`;
+        }
+        return;
+      }
+
+      if (state.view === "tokens") {
+        toolbar.innerHTML = `<strong>Tokens & Styles</strong><span class="muted">Extracted from _ds_bundle.css & styles.css</span>`;
+        try {
+          const [bundleCss, stylesCss] = await Promise.all([
+            fetchText("_ds_bundle.css"),
+            fetchText("styles.css").catch(() => "")
+          ]);
+          const vars = parseCssVariables(bundleCss + "\n" + stylesCss);
+          const colors = vars.filter(([, v]) => isColor(v));
+          const other = vars.filter(([, v]) => !isColor(v));
+
+          content.innerHTML = `<div class="doc">
+            <h1>Design Tokens</h1>
+            <p class="muted">${vars.length} CSS custom properties detected (${colors.length} colors, ${other.length} other tokens).</p>
+            <h2>Color Tokens</h2>
+            ${colors.length ? `<div class="swatch-grid">${colors.map(([k, v]) => `
+              <div class="swatch">
+                <div class="swatch-color" style="background:${esc(v)}"></div>
+                <div class="swatch-meta">
+                  <div class="swatch-name">${esc(k)}</div>
+                  <div class="swatch-val">${esc(v)}</div>
+                </div>
+              </div>`).join("")}</div>` : `<p class="muted">No CSS custom-property color variables found in _ds_bundle.css.</p>`}
+            <h2>Typography, Spacing & Other Tokens</h2>
+            ${other.length ? `<table><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody>
+              ${other.map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td><code>${esc(v)}</code></td></tr>`).join("")}
+            </tbody></table>` : `<p class="muted">No additional custom properties found.</p>`}
+            <h2>styles.css</h2>
+            <pre><code>${esc(stylesCss || "(empty)")}</code></pre>
+            <h2>Raw _ds_bundle.css (first 12,000 chars)</h2>
+            <pre><code>${esc(bundleCss.slice(0, 12000))}${bundleCss.length > 12000 ? "\n/* ...truncated for display... */" : ""}</code></pre>
+          </div>`;
+        } catch (err) {
+          content.innerHTML = `<div class="doc"><p>${esc(err.message)}</p></div>`;
+        }
+        return;
+      }
+
+      if (state.view === "manifest") {
+        toolbar.innerHTML = `<strong>Design System Manifest</strong><span class="muted">Source: _ds_manifest.json</span>`;
+        try {
+          const raw = await fetchText("_ds_manifest.json");
+          const data = JSON.parse(raw);
+          const topKeys = Object.keys(data);
+          content.innerHTML = `<div class="doc">
+            <h1>Manifest Summary</h1>
+            <div class="cards">${topKeys.map((k) => {
+              const val = data[k];
+              const summary = Array.isArray(val) ? `${val.length} items`
+                : (val && typeof val === "object") ? `${Object.keys(val).length} keys`
+                : String(val);
+              return `<div class="card"><div class="card-k">${esc(k)}</div><div class="card-v">${esc(summary)}</div></div>`;
+            }).join("")}</div>
+            <h2>Full _ds_manifest.json</h2>
+            <pre><code>${esc(JSON.stringify(data, null, 2))}</code></pre>
+          </div>`;
+        } catch (err) {
+          content.innerHTML = `<div class="doc"><p>${esc(err.message)}</p></div>`;
+        }
+        return;
+      }
+
+      if (state.view === "governance") {
+        toolbar.innerHTML = `<strong>Lint & Sync Configuration</strong><span class="muted">_adherence.oxlintrc.json & _ds_sync.json</span>`;
+        const [lint, sync] = await Promise.all([
+          fetchText("_adherence.oxlintrc.json").catch((e) => e.message),
+          fetchText("_ds_sync.json").catch((e) => e.message)
+        ]);
+        const fmt = (txt) => { try { return JSON.stringify(JSON.parse(txt), null, 2); } catch { return txt; } };
+        content.innerHTML = `<div class="doc">
+          <h1>Governance & Sync Files</h1>
+          <h2>_ds_sync.json</h2>
+          <pre><code>${esc(fmt(sync))}</code></pre>
+          <h2>_adherence.oxlintrc.json</h2>
+          <pre><code>${esc(fmt(lint))}</code></pre>
+        </div>`;
+        return;
+      }
+
+      // Component view
+      const name = state.component;
+      const base = `components/general/${name}/${name}`;
+      toolbar.innerHTML = `
+        <div class="tabs">
+          <button data-tab="preview" class="${state.tab === "preview" ? "active" : ""}">Live Preview</button>
+          <button data-tab="prompt" class="${state.tab === "prompt" ? "active" : ""}">Spec (.prompt.md)</button>
+          <button data-tab="jsx" class="${state.tab === "jsx" ? "active" : ""}">JSX</button>
+          <button data-tab="dts" class="${state.tab === "dts" ? "active" : ""}">Types (.d.ts)</button>
+        </div>
+        ${state.tab === "preview" ? `
+          <div class="tabs">
+            <button data-vp="100%" class="${state.viewport === "100%" ? "active" : ""}">Desktop</button>
+            <button data-vp="768px" class="${state.viewport === "768px" ? "active" : ""}">Tablet</button>
+            <button data-vp="390px" class="${state.viewport === "390px" ? "active" : ""}">Mobile</button>
+            <button onclick="window.open('${base}.html','_blank')">Open Raw</button>
+          </div>` : `<span class="muted">${base}</span>`}
+      `;
+
+      toolbar.querySelectorAll("[data-tab]").forEach((b) =>
+        b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); })
+      );
+      toolbar.querySelectorAll("[data-vp]").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.viewport = b.dataset.vp;
+          const frame = document.getElementById("previewFrame");
+          if (frame) frame.style.width = state.viewport;
+          toolbar.querySelectorAll("[data-vp]").forEach((x) => x.classList.toggle("active", x === b));
+        })
+      );
+
+      if (state.tab === "preview") {
+        content.className = "content preview-mode";
+        content.innerHTML = `<iframe id="previewFrame" src="${base}.html" style="width:${state.viewport}"></iframe>`;
+        const frame = document.getElementById("previewFrame");
+        frame.addEventListener("load", () => applyThemeToIframe(frame, state.theme));
+      } else {
+        const extMap = { prompt: ".prompt.md", jsx: ".jsx", dts: ".d.ts" };
+        try {
+          const text = await fetchText(base + extMap[state.tab]);
+          content.innerHTML = state.tab === "prompt"
+            ? `<div class="doc">${renderMarkdown(text)}</div>`
+            : `<div class="doc"><h1>${name}${extMap[state.tab]}</h1><pre><code>${esc(text)}</code></pre></div>`;
+        } catch (err) {
+          content.innerHTML = `<div class="doc"><p>${esc(err.message)}</p></div>`;
+        }
+      }
+    }
+
+    // Build component sidebar buttons
+    const compNav = document.getElementById("componentNav");
+    COMPONENTS.forEach((name) => {
+      const btn = document.createElement("button");
+      btn.className = "nav-btn";
+      btn.dataset.component = name;
+      btn.textContent = name;
+      btn.addEventListener("click", () => {
+        state.view = "component";
+        state.component = name;
+        render();
+      });
+      compNav.appendChild(btn);
+    });
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        render();
+      });
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      setTheme(state.theme === "dark" ? "light" : "dark");
+    });
+
+    setTheme(state.theme);
+    render();
+  </script>
 </body>
 </html>
